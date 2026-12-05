@@ -75,6 +75,22 @@ class VideoPlayerView: NSView {
         loadVideo(url: url, isLooping: currentIsLooping, isMuted: currentIsMuted)
     }
 
+    /// Rebuilds the player and its layer while keeping the playback position.
+    /// Needed after sleep, when macOS invalidates the layer's rendering surface.
+    func recreateSurface() {
+        guard let url = currentURL else { return }
+
+        let resumeTime = player?.currentTime()
+        loadVideo(url: url, isLooping: currentIsLooping, isMuted: currentIsMuted)
+
+        if let resumeTime,
+           resumeTime.isValid,
+           resumeTime.seconds.isFinite,
+           resumeTime.seconds > 0 {
+            player?.seek(to: resumeTime)
+        }
+    }
+
     func play() {
         player?.play()
     }
